@@ -1604,7 +1604,7 @@ const CONFIG = {
   avatarUrl: "",                          // ← ruta a la imagen del avatar de Lalá (ej. "lala.png"). Vacío = avatar provisorio
   maxDiscount: 10,                        // tope de descuento en % sobre el contrato inicial
   step: 0.5,                              // % que suma cada acción distinta
-  leadsUrl: ""                            // ← URL de la planilla que guarda las consultas (Apps Script). Vacío = no se guarda nada
+  leadsUrl: "https://script.google.com/macros/s/AKfycbwB1WNU1etw4_vOFLLpuBDYqE1iafLy-9-An2hLoxk28LyUy8ndyaD2MwyELzNwGKnMrA/exec"                            // ← URL de la planilla que guarda las consultas (Apps Script). Vacío = no se guarda nada
 };
 (function(){ var s = document.querySelector(".form-foot small"); if(s && CONFIG.leadsUrl) s.innerHTML = "Se abre tu WhatsApp o tu correo con el mensaje ya armado. Guardamos tu consulta para poder responderte."; })();
 const ACH_TOTAL = 20;                     // cantidad de bloques que se pueden leer para desbloquear logros
