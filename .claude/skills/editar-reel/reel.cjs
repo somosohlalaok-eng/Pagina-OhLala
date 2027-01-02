@@ -14,7 +14,7 @@ async function clip(c) {
   const [cc, tr] = (await run('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=color_transfer', '-of', 'default=nw=1:nk=1', at(c.video)])).split('\n').concat('');
   // el iPhone graba en HDR: sin esta conversión los colores salen lavados
   const hdr = /arib-std-b67|smpte2084/.test(cc + tr) ? 'zscale=t=linear:npl=203,format=gbrpf32le,zscale=p=bt709,tonemap=mobius:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p,' : '', z = c.zoom || 1, [x, y] = c.foco || [0.5, 0.5];
-  await ff('-threads', 2, '-ss', c.inicio || 0, '-i', at(c.video), '-t', c.dur, '-an', '-vf', `fps=30,${hdr}scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920,crop=iw/${z}:ih/${z}:(iw-ow)*${x}:(ih-oh)*${y},scale=1080:1920:flags=lanczos,eq=saturation=${c.sat ?? m.sat}:contrast=1.02,setsar=1,tpad=stop_mode=clone:stop_duration=${c.congelar || 0}`, '-t', dur, ...X264, out + '.tmp.mp4'); fs.renameSync(out + '.tmp.mp4', out);
+  await ff('-threads', 2, '-ss', c.inicio || 0, '-t', c.dur, '-i', at(c.video), '-an', '-vf', `fps=30,${hdr}scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920,crop=iw/${z}:ih/${z}:(iw-ow)*${x}:(ih-oh)*${y},scale=1080:1920:flags=lanczos,eq=saturation=${c.sat ?? m.sat}:contrast=1.02,setsar=1,tpad=stop_mode=clone:stop_duration=${c.congelar || 0}`, '-t', dur, ...X264, out + '.tmp.mp4'); fs.renameSync(out + '.tmp.mp4', out);
 }
 (async () => {
   const C = plan.clips, t0 = Date.now(); await pool(C, 3, clip);
