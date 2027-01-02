@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="es-AR"><head><meta charset="utf-8"><title>Sala de edición</title>
+<meta name="claude:search" content="Sala de edición de reels: un estante con los videos subidos en miniatura, vista previa vertical, tira de escenas para ordenar y un cuadro donde se escribe la idea para que Claude arme o cambie el reel. Permite recortar, poner textos y dibujos, sonidos, y descargar en MP4. Editor de video, tipo CapCut.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alata&family=DM+Sans:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="estilo.css"></head><body>
+<header><b>Sala de edición</b><label class="proy"><span class="oculto">Reel</span><select id="proyectos"></select></label><button id="nuevo">Nuevo reel</button><span id="estado" role="status"></span><button id="deshacer" disabled>Deshacer</button><button id="guardar">Guardar</button><button id="bajar" class="main">Descargar</button></header>
+<nav id="solapas" aria-label="Secciones"><button data-s="videos">Mis videos</button><button data-s="reel" aria-current="true">Reel</button><button data-s="ajustes">Ajustes</button></nav>
+<section id="videos" aria-label="Mis videos"><div class="tit"><h2>Mis videos</h2><label class="btn main" id="subir">Subir videos<input type="file" id="archivos" accept="video/*,.mov" multiple></label></div><p class="nota" id="ayudaV"></p><div id="estante"></div></section>
+<main id="centro"><div id="marco"><video class="v" muted playsinline preload="auto"></video><video class="v" muted playsinline preload="auto"></video><div id="capa"><div id="r"></div></div><div id="manijas"></div><video id="fuente" controls playsinline hidden></video><p id="vacio" hidden></p></div>
+<div id="barra"><button id="play" class="main">Reproducir</button><input id="pos" type="range" min="0" max="1" step="0.01" value="0" aria-label="Momento del reel"><span id="reloj"></span></div>
+<div id="barraF" hidden><button id="volver">Volver al reel</button><button id="agregar" class="main">Agregar al reel</button></div></main>
+<aside id="ajustes" aria-label="Ajustes"><form id="pedido"><h2><label for="idea">Contame qué querés</label></h2><textarea id="idea" rows="3" placeholder="Ej.: así fue instalar pisos SPC en Miabi, que se vea el antes y el después"></textarea><div class="fila"><button class="main" id="armar">Armar el reel</button><button type="button" id="parar" hidden>Frenar</button></div><p id="respuesta" role="status"></p><div id="ejemplos" class="fila"></div></form><div id="panel"></div></aside>
+<section id="escenas" aria-label="Escenas del reel"></section>
+<dialog id="dlg"><h2 id="dt"></h2><p id="dm" aria-live="polite"></p><progress id="dp" max="1"></progress><div id="da" class="fila"></div></dialog><div id="soltar" hidden>Soltá los videos acá</div>
+<style id="base">.abs{position:absolute}#r{position:absolute;inset:0;width:1080px;height:1920px}#r *{margin:0;box-sizing:border-box}#r svg{position:absolute;inset:0;overflow:visible}</style>
+<script src="letras.js"></script><script src="efectos.js"></script><script src="sonidos.js"></script><script src="marcas.js"></script><script src="plan.js"></script><script src="media.js"></script><script src="app.js"></script>
+</body></html>
