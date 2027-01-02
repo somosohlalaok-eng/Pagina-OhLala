@@ -1,9 +1,10 @@
 // Pasa la voz a texto dentro del navegador. El modelo se baja una vez y queda guardado.
-import { pipeline } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.4.0';
+// Worker clásico con import dinámico: Chrome bloquea los de tipo módulo cuando el editor se abre como archivo.
 let asr;
 onmessage = async ({ data }) => {
   try {
     if (!asr) {
+      const { pipeline } = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.4.0');
       const gpu = !!(await navigator.gpu?.requestAdapter().catch(() => null)), files = {};
       // sin placa gráfica va el modelo más liviano, para que no tarde una eternidad
       asr = await pipeline('automatic-speech-recognition', gpu ? 'onnx-community/whisper-small_timestamped' : 'onnx-community/whisper-base_timestamped', {

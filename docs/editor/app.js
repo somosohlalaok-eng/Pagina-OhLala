@@ -83,7 +83,7 @@ document.addEventListener('drop', e => { e.preventDefault(); $('drop').classList
 let worker;
 function listen(audio, note) {
   return new Promise((ok, no) => {
-    worker ??= new Worker(new URL('worker.js', import.meta.url), { type: 'module' });
+    worker ??= new Worker(new URL('worker.js', import.meta.url));
     const fail = m => { worker.terminate(); worker = null; no(new Error(m)); };
     worker.onerror = e => fail(e.message || 'No se pudo cargar el reconocimiento de voz');
     worker.onmessage = ({ data: d }) => { if (d.load) note(`Bajando el reconocimiento de voz (solo la primera vez): ${Math.round(d.load / 1e6)} de ${Math.round(d.of / 1e6)} MB`, d.load / d.of); else if (d.listening) note('Escuchando y escribiendo los subtítulos…', null); else if (d.done) ok(d.done); else if (d.error) fail(d.error); };
