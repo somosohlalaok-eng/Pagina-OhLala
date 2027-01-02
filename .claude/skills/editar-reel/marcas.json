@@ -1,0 +1,4 @@
+{
+  "basis": { "titulo": "Instrument Serif", "peso": 400, "texto": "Instrument Sans", "dato": "DM Mono", "mano": "Caveat Brush", "claro": "#F1EDE6", "oscuro": "#2B2A29", "acento": "#93B3A4", "accion": "#F06A2A", "fondo": "#FAF8F4", "sat": 0.84 },
+  "ohlala": { "titulo": "Alata", "peso": 400, "texto": "DM Sans", "dato": "Roboto Condensed", "mano": "Caveat Brush", "claro": "#F4F3F6", "oscuro": "#121116", "acento": "#B89AF2", "accion": "#C5D7FF", "fondo": "#F4F3F6", "sat": 0.95 }
+}
