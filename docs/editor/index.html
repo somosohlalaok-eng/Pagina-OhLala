@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Editor de Reels · Oh Lalá</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alata&family=Anton&family=Caveat:wght@700&family=DM+Sans:wght@400;500;700&family=Inter+Tight:wght@700&family=Playfair+Display:wght@700&family=Poppins:wght@700&family=Roboto+Condensed:wght@500;700&display=swap">
+<style>
+:root{--ink:#121116;--humo:#F4F3F6;--vio:#6B36A8;--gris:#6B6873;--line:#D9D7DE;--niebla:#ECEAF4;--white:#fff}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{font:400 15px/1.45 'DM Sans',sans-serif;color:var(--ink);background:var(--humo);height:100dvh;display:flex;flex-direction:column}
+h1,h2{font-family:Alata,sans-serif;font-weight:400;line-height:1.15;text-wrap:balance}
+header{background:var(--ink);color:var(--humo);display:flex;align-items:center;gap:12px;padding:10px 20px;min-height:58px}
+header img{height:28px;display:block}header .sp{flex:1}
+#saved{font-size:13px;color:#B9B6C2}
+button,.btn{font:500 14px 'DM Sans',sans-serif;border:1px solid var(--line);background:var(--white);color:var(--ink);border-radius:10px;padding:8px 14px;min-height:38px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;white-space:nowrap}
+button:hover,.btn:hover{border-color:var(--vio)}button:disabled{opacity:.45;cursor:default}
+.main{background:var(--vio);border-color:var(--vio);color:#fff}.main:hover{background:#5A2C90}
+header button:not(.main){background:transparent;color:var(--humo);border-color:#4A4752}
+:focus-visible{outline:3px solid #B89AF2;outline-offset:2px}
+.screen{flex:1;min-height:0}
+#start,#pick{overflow:auto;padding:clamp(20px,4vh,48px) 20px}
+.sheet{max-width:640px;margin:auto;display:grid;gap:14px}
+.sheet h1,#pick h1{font-size:34px}
+.lead{color:var(--gris);max-width:60ch;margin-top:6px}
+#drop{border:2px dashed #B9B6C2;border-radius:16px;background:var(--white);padding:24px 20px;text-align:center;display:grid;gap:6px;justify-items:center;cursor:pointer}
+#drop.over,#drop:hover{border-color:var(--vio);background:#F8F5FC}
+#files:empty{display:none}#files{list-style:none;padding:0;display:grid;gap:6px}
+#files li{display:flex;gap:8px;align-items:center;background:var(--white);border:1px solid var(--line);border-radius:10px;padding:6px 6px 6px 12px}
+#files span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+label{display:grid;gap:5px;font-size:14px;color:var(--gris)}
+label.chk{display:flex;gap:9px;align-items:center;color:var(--ink);cursor:pointer}
+input[type=text],input[type=number],textarea,select{font:400 15px 'DM Sans',sans-serif;color:var(--ink);background:var(--white);border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%}
+textarea{resize:vertical;min-height:68px}
+input[type=range]{width:100%;accent-color:var(--vio);height:24px}input[type=checkbox]{width:18px;height:18px;accent-color:var(--vio)}
+#pick{text-align:center}#pick .lead{margin:8px auto 24px}
+#versions{display:flex;gap:28px;justify-content:center;flex-wrap:wrap}
+#versions button{display:grid;padding:12px;border-radius:18px;white-space:normal;width:min(270px,80vw);gap:8px;align-content:start;justify-items:stretch}
+#versions canvas{width:100%;border-radius:10px;background:var(--ink);display:block}
+#versions b{font:400 20px Alata}#versions small{color:var(--gris);font-size:13px}
+#edit{display:grid;grid-template:minmax(0,1fr) 224px/minmax(0,1fr) 372px}
+#stage{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px;min-height:0}
+#cv{flex:1;min-height:0;max-width:100%;object-fit:contain;border-radius:12px;touch-action:none;cursor:grab}
+.bar{display:flex;gap:8px;align-items:center}.time{font:500 14px 'Roboto Condensed';font-variant-numeric:tabular-nums;min-width:92px}
+#panel{background:var(--white);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+summary{cursor:pointer;color:var(--gris);padding:4px 0}.opts{display:grid;gap:10px;padding:8px 0}
+#mode{margin:12px 18px 14px}
+#edit.simple{grid-template-rows:minmax(0,1fr) 128px}.simple #track{height:106px}.simple :is(.tx,.cd,.ph),.simple #tabs{display:none}
+[role=tablist]{display:flex;border-bottom:1px solid var(--line);padding:0 6px}
+[role=tab]{border:0;border-radius:0;background:none;padding:12px 8px;flex:1;color:var(--gris);border-bottom:2px solid transparent;margin-bottom:-1px}
+[role=tab][aria-selected=true]{color:var(--vio);border-color:var(--vio)}
+#body{overflow:auto;padding:18px;display:grid;gap:16px;align-content:start;flex:1}
+#body h2{font-size:19px}.row{display:flex;gap:8px;flex-wrap:wrap}.row>button{flex:1}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hint{font-size:13px;color:var(--gris)}
+.sw{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.sw button{width:28px;height:28px;min-height:0;padding:0;border-radius:50%;border:1px solid #B9B6C2}.sw button[aria-pressed=true]{outline:2px solid var(--vio);outline-offset:2px}
+.sw input{width:34px;height:30px;padding:0;border:0;background:none;cursor:pointer}
+[aria-pressed=true]:not(.sw *){border-color:var(--vio);color:var(--vio);background:#F8F5FC}
+#words{display:flex;flex-wrap:wrap;gap:4px;line-height:1}
+#words input{width:auto;padding:6px 7px;border-radius:7px;font-size:14px;field-sizing:content;min-width:26px}
+#words input.now{border-color:var(--vio);background:#F1EAFA}#words i{flex-basis:100%;height:3px}
+.item{display:grid;gap:10px;border:1px solid var(--line);border-radius:12px;padding:12px}
+#tl{grid-column:1/-1;background:var(--white);border-top:1px solid var(--line);overflow-x:auto;overflow-y:hidden;position:relative;padding:0 20px;touch-action:pan-x}
+#track{position:relative;height:200px;min-width:100%}
+.tk{position:absolute;top:0;height:24px;font:500 11px/24px 'Roboto Condensed';color:var(--gris);padding-left:4px;border-left:1px solid var(--line);pointer-events:none}
+.bl{position:absolute;border-radius:7px;overflow:hidden;font-size:12px;padding:0 8px;min-height:0;border:1px solid transparent;justify-content:flex-start;min-width:0}
+.clip{top:30px;height:66px;background:#DCD3EC center/auto 100% repeat-x;border-color:#fff}.clip.on{border:3px solid var(--vio);overflow:visible;z-index:2}
+.clip u{position:absolute;top:0;bottom:0;width:14px;background:var(--vio);cursor:ew-resize;touch-action:none;border-radius:4px}.clip u:first-of-type{left:-8px}.clip u:last-of-type{right:-8px}
+.tx{top:104px;height:26px;background:#E3DAF1}.cd{top:134px;height:26px;background:#DADDFB}.ph{top:164px;height:24px;background:var(--niebla);font-size:11px;padding:0 4px;color:var(--gris)}
+.bl.on:not(.clip){border-color:var(--vio);background:var(--vio);color:#fff}
+#head{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);pointer-events:none;z-index:3}#head::before{content:"";position:absolute;left:-5px;width:12px;height:12px;border-radius:50%;background:var(--ink);top:6px}
+dialog{border:0;border-radius:18px;padding:28px;width:min(440px,92vw);margin:auto;color:var(--ink)}dialog::backdrop{background:rgba(18,17,22,.6)}
+dialog>div{display:grid;gap:16px}dialog h2{font-size:24px}progress{width:100%;height:10px;accent-color:var(--vio)}
+#toast{position:fixed;top:66px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--humo);border-radius:10px;padding:10px 16px;max-width:min(560px,90vw);z-index:9}
+@media(max-width:860px){body{height:auto;min-height:100dvh}header{flex-wrap:wrap}#edit{display:flex;flex-direction:column}#cv{max-height:60vh;flex:none}#panel{border:0}#body{max-height:60vh}#tl{min-height:210px}}
+</style>
+</head>
+<body>
+<header><img src="logo.png" alt="Oh Lalá"><span>Editor de Reels</span><span class="sp"></span><span id="saved" role="status"></span>
+<button id="undo" hidden>Deshacer</button><button id="new" hidden>Nuevo</button><button id="save" hidden>Guardar</button><button id="download" class="main" hidden>Descargar</button></header>
+
+<main id="start" class="screen"><form class="sheet" id="form">
+<div><h1>Poné tu video, tu idea y tu guion</h1><p class="lead">Yo armo el reel en tres versiones. Elegís una y cambiás lo que quieras.</p></div>
+<label id="drop" tabindex="0"><b>Arrastrá tus videos acá</b><span>o tocá para elegirlos. Pueden venir ya cortados.</span><input id="file" type="file" accept="video/*,.mov" multiple hidden></label>
+<ul id="files"></ul>
+<label>Tu idea en una frase (va de título)<input type="text" id="hook" maxlength="90" placeholder="3 cambios para ordenar tu empresa"></label>
+<label>Tu guion<textarea id="script" placeholder="Pegá lo que decís en el video. Si no tenés guion, dejalo vacío y escucho el video."></textarea></label>
+<label>Cómo termina (opcional)<input type="text" id="cta" maxlength="60" placeholder="Escribinos ORDEN"></label>
+<details><summary>Más opciones</summary><div class="opts"><label class="chk"><input type="checkbox" id="listen" checked>Escuchar el video para que cada palabra salga en su momento</label>
+<label class="chk"><input type="checkbox" id="trim" checked>Recortar los silencios</label></div></details>
+<button class="main" id="go" disabled>Armar mi reel</button>
+<p class="hint">Los videos no salen de tu computadora. La primera vez se bajan unos cientos de MB para reconocer la voz; después queda guardado.</p>
+</form></main>
+
+<main id="pick" class="screen" hidden><h1>¿Cuál te gusta más?</h1><p class="lead">Elegí una para retocarla. Después podés cambiar de estilo.</p><div id="versions"></div></main>
+
+<main id="edit" class="screen" hidden>
+<section id="stage" aria-label="Vista previa"><canvas id="cv" width="1080" height="1920"></canvas><div class="bar"><button id="play" class="main">Reproducir</button><span class="time" id="clock"></span><button id="split">Cortar acá</button><button id="guides" aria-pressed="false">Zonas de Instagram</button></div></section>
+<section id="panel"><div role="tablist" id="tabs"></div><div id="body" role="tabpanel"></div><button id="mode"></button></section>
+<section id="tl" aria-label="Línea de tiempo"><div id="track"></div></section>
+</main>
+
+<dialog id="dlg"><div><h2 id="dt"></h2><p id="dm" aria-live="polite"></p><progress id="dp" max="1"></progress><div class="row" id="da"></div></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script type="module" src="app.js"></script>
+</body></html>
