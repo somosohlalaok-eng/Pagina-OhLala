@@ -15,7 +15,7 @@ Oriana manda los videos y la idea en una frase. **Vos decidís la edición y ent
 4. **Escribí el plan** (`plan.json`) en el scratchpad, nunca en el repositorio, que es público. 15 a 25 s, planos de 1 a 3 s, el gancho legible desde el primer segundo, un solo cierre.
 5. Si hay trazos, corré `node reel.cjs plan.json --guia` y leé las posiciones en `guia.png` (cada cuadro de la grilla es 0,1).
 6. `node reel.cjs plan.json`, **mirá `revision.png`** y corregí lo que no se lea, tape una cara o quede fuera de zona. Los cambios rehacen solo el clip tocado.
-7. `node reel.cjs plan.json --retocar` arma una página con el reel adentro para que Oriana cambie letras, textos, colores y sonidos y lo descargue (Chrome, computadora). Mandala junto con el MP4.
+7. `node reel.cjs plan.json --retocar` arma una página con el reel adentro para que Oriana cambie letras, textos, colores y sonidos y lo descargue (Chrome, computadora). Con `--web` sale una carpeta (`index.html`, `letras.js`, `video.mp4`) para crear un artifact privado con `publish_files` y declararle `downloads: true`: Oriana prefiere el enlace al archivo. Compartirlo lo decide ella.
 8. Entregá el MP4 con SendUserFile y en el mensaje: qué se ve por segundo, qué hay que confirmar y el texto para publicar.
 
 ## Biblioteca de ganchos

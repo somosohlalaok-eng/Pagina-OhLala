@@ -1,4 +1,4 @@
-<!doctype html><html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Retocar reel · Oh Lalá</title>
+<!doctype html><html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Retocar reel</title><meta name="claude:search" content="Editor para retocar un reel vertical ya armado: vista previa del video y un panel para cambiar letras, textos, colores, efectos de sonido y música, y descargarlo en MP4. Fondo claro con violeta.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alata&family=DM+Sans:wght@400;500;700&display=swap">
 <style>
 :root{--ink:#121116;--vio:#6B36A8;--gris:#6B6873;--line:#D9D7DE}*{box-sizing:border-box}[hidden]{display:none!important}
@@ -14,7 +14,7 @@ label{display:grid;gap:5px;color:var(--gris);font-size:14px}input[type=text],tex
 input[type=range]{width:100%;accent-color:var(--vio);height:24px}details{border:1px solid var(--line);border-radius:12px;padding:0 14px}details[open]{padding-bottom:14px}summary{cursor:pointer;padding:12px 0;font-weight:500}details>div{display:grid;gap:12px}
 .dos{display:grid;grid-template-columns:1fr 1fr;gap:12px}.hint{font-size:13px;color:var(--gris);margin:0}input[type=color]{width:100%;height:40px;padding:3px;border:1px solid var(--line);border-radius:10px;background:#fff}
 dialog{border:0;border-radius:18px;padding:28px;width:min(430px,92vw)}dialog::backdrop{background:rgba(18,17,22,.6)}dialog>div{display:grid;gap:16px}progress{width:100%;accent-color:var(--vio)}
-@media(max-width:860px){body{height:auto;display:block}#marco{width:min(300px,80vw);flex:none}#der{border:0}}
+@media(max-width:860px){body{height:auto;display:block}#izq{position:sticky;top:0;z-index:2;background:#F4F3F6;box-shadow:0 6px 16px rgba(18,17,22,.12)}#marco{height:44dvh;flex:none}#der{border:0}select,textarea,input[type=text]{font-size:16px!important}}
 </style></head><body>
 <header><b>Retocar reel</b><span id="aviso" role="status"></span><button id="volver">Volver al original</button><button id="bajar" class="main">Descargar</button></header>
 <main id="izq"><div id="marco"><video id="v" playsinline preload="auto" src="VIDEO_LIMPIO"></video><div id="capa"><div id="r"></div></div></div>
@@ -22,7 +22,7 @@ dialog{border:0;border-radius:18px;padding:28px;width:min(430px,92vw)}dialog::ba
 <section id="der"></section>
 <dialog id="dlg"><div><h2 id="dt"></h2><p id="dm" class="hint" aria-live="polite"></p><progress id="dp" max="1"></progress><div id="da" style="display:flex;gap:8px"></div></div></dialog>
 <style id="base">.abs{position:absolute}#r{position:absolute;inset:0;width:1080px;height:1920px}#r *{margin:0;box-sizing:border-box}#r svg{position:absolute;inset:0;overflow:visible}</style>
-<script>/*EFECTOS*/</script><script>/*SONIDOS*/</script><script>/*DATOS*/</script>
+<script>/*EFECTOS*/</script><script>/*SONIDOS*/</script><!--LETRAS--><script>/*DATOS*/</script>
 <script type="module">
 const $=i=>document.getElementById(i),el=(t,p={},...k)=>{const n=Object.assign(document.createElement(t),p);n.append(...k.filter(x=>x!=null));return n};
 const KEY='retocar:'+PLAN.id+':'+PLAN.clips.length,leerGuardado=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch{return null}};
@@ -76,13 +76,11 @@ $('volver').onclick=()=>dialogo('¿Volver al original?','Se pierden los cambios 
 /* descarga */
 const bot=(t,f,c='')=>el('button',{textContent:t,onclick:f,className:c}),cerrar=()=>$('dlg').close();$('dlg').oncancel=e=>e.preventDefault();
 function dialogo(t,m,p,b){$('dt').textContent=t;$('dm').textContent=m;$('dp').hidden=p===undefined;if(p!==undefined)$('dp').value=p;$('da').replaceChildren(...b);if(!$('dlg').open)$('dlg').showModal()}
-const aURI=b=>new Promise(r=>{const f=new FileReader;f.onload=()=>r(f.result);f.readAsDataURL(b)}),bajarF=async u=>{const r=await fetch(u);if(!r.ok)throw new Error('No pude bajar las letras. Revisá internet.');return r};
 // las letras viajan adentro de cada cuadro: una imagen SVG no puede pedirlas a internet
-async function letrasAdentro(){let css=await(await bajarF(urlFuentes(deMarca(P.marca)))).text();const u=[...new Set(css.match(/https:\/\/fonts\.gstatic[^)]+/g))];css=css.split('@font-face').slice(1).filter(x=>/U\+0000-00FF/.test(x)).map(x=>'@font-face'+x).join('');
- for(const x of u)if(css.includes(x))css=css.replaceAll(x,await aURI(await(await bajarF(x)).blob()));return css.replace(/\/\*.*?\*\//g,'')}
+const letrasAdentro=()=>deMarca(P.marca).map(f=>LETRAS[f]||'').join('');
 $('bajar').onclick=async()=>{parar();let fuera=false;const t0=performance.now();dialogo('Creando tu reel','Preparando…',0,[bot('Cancelar',()=>fuera=true)]);let out,it;
  try{const M=await import('https://cdn.jsdelivr.net/npm/mediabunny@1.66.8/dist/bundles/mediabunny.min.mjs');if(!await M.canEncodeVideo('avc',{width:1080,height:1920}))throw new Error('Este navegador no puede crear MP4. Abrilo en Chrome, en la computadora.');
-  await document.fonts.ready;const css=await letrasAdentro()+$('base').textContent,limpio=await(await fetch(v.src)).blob(),inp=new M.Input({source:new M.BlobSource(limpio),formats:M.ALL_FORMATS}),pista=await inp.getPrimaryVideoTrack();
+  await document.fonts.ready;const css=letrasAdentro()+$('base').textContent,limpio=await(await fetch(v.src)).blob(),inp=new M.Input({source:new M.BlobSource(limpio),formats:M.ALL_FORMATS}),pista=await inp.getPrimaryVideoTrack();
   const cv=el('canvas',{width:1080,height:1920}),g=cv.getContext('2d'),cod=await M.getFirstEncodableAudioCodec(['aac','opus'],{numberOfChannels:2,sampleRate:R});
   const oc=new OfflineAudioContext(2,Math.ceil(DUR*R),R),amb=await oc.decodeAudioData(await limpio.arrayBuffer()),a=oc.createBufferSource(),ga=oc.createGain();a.buffer=amb;ga.gain.value=P.volumenAmbiente;const lim=oc.createDynamicsCompressor();lim.threshold.value=-3;lim.ratio.value=20;lim.attack.value=.002;lim.connect(oc.destination);a.connect(ga).connect(lim);a.start();sonar({createBuffer:(...x)=>oc.createBuffer(...x),createBufferSource:()=>oc.createBufferSource(),createGain:()=>oc.createGain(),destination:lim},0,0,DUR);const son=await oc.startRendering();
   out=new M.Output({format:new M.Mp4OutputFormat({fastStart:'in-memory'}),target:new M.BufferTarget()});const vs=new M.CanvasSource(cv,{codec:'avc',bitrate:12e6,keyFrameInterval:2}),as=new M.AudioBufferSource({codec:cod,bitrate:192e3});out.addVideoTrack(vs,{frameRate:30});out.addAudioTrack(as);await out.start();const mand=as.add(son).then(()=>as.close());mand.catch(()=>{});
@@ -90,8 +88,10 @@ $('bajar').onclick=async()=>{parar();let fuera=false;const t0=performance.now();
   for(let i=0;i<N;i++){if(fuera)throw new DOMException('','AbortError');const{value:f}=await it.next();if(f){f.draw(g,0,0,1080,1920);f.close()}
    pintar(i/30+1e-4);if(ultimo!==previo){previo=ultimo;capa=null;if(ultimo){const im=new Image;im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920"><foreignObject width="1080" height="1920"><style xmlns="http://www.w3.org/1999/xhtml">${css}</style>${new XMLSerializer().serializeToString($('r'))}</foreignObject></svg>`);await im.decode();capa=el('canvas',{width:1080,height:1920});capa.getContext('2d').drawImage(im,0,0)/* createImageBitmap acá bloquea la exportación en Chrome */}}
    if(capa)g.drawImage(capa,0,0,1080,1920);await vs.add(i/30,1/30);const p=(i+1)/N;$('dp').value=p;if(p>.04)$('dm').textContent=`${Math.round(p*100)} % · faltan ${Math.ceil((performance.now()-t0)/p*(1-p)/1000)} segundos`}
-  vs.close();await mand;await out.finalize();const url=URL.createObjectURL(new Blob([out.target.buffer],{type:'video/mp4'})),l=el('a',{href:url,download:PLAN.id+'-retocado.mp4',className:'btn main',textContent:'Guardar MP4'});
-  dialogo('Tu reel está listo','1080 × 1920, sin marca de agua.'+(cod==='opus'?' Ojo: este navegador no pudo crear el audio que prefiere Instagram. Si no se escucha, descargalo desde Chrome en Windows o Mac.':''),undefined,[bot('Seguir retocando',cerrar),l]);l.click();
+  vs.close();await mand;await out.finalize();const nombre=PLAN.id+'-retocado.mp4',b=new Blob([out.target.buffer],{type:'video/mp4'}),nota='1080 × 1920, sin marca de agua.'+(cod==='opus'?' Ojo: este navegador no pudo crear el audio que prefiere Instagram. Si no se escucha, descargalo desde Chrome en Windows o Mac.':'');
+  // en claude.ai la descarga la hace la plataforma; como archivo suelto, el navegador
+  const desc=await window.claude?.use?.('downloads'),l=desc?bot('Guardar MP4',async()=>{try{await desc.save({filename:nombre,data:b})}catch(e){console.error(e);$('dm').textContent='No se guardó. Tocá "Guardar MP4" otra vez y aceptá la descarga.'}},'main'):el('a',{href:URL.createObjectURL(b),download:nombre,className:'btn main',textContent:'Guardar MP4'});
+  dialogo('Tu reel está listo',nota,undefined,[bot('Seguir retocando',cerrar),l]);if(!desc)l.click();
  }catch(e){await it?.return().catch(()=>{});await out?.cancel().catch(()=>{});if(e.name==='AbortError')cerrar();else{console.error(e);dialogo('No pude crear el video',e.message,undefined,[bot('Entendido',cerrar,'main')])}}ultimo='x'};
-panel();escalar();cargarFuentes([...GRUPOS.titulo,...GRUPOS.texto,...GRUPOS.mano,P.marca.dato]).catch(e=>$('aviso').textContent=e.message).finally(()=>{pintar(v.currentTime,true);panel()});v.currentTime=.9;
+panel();escalar();document.head.append(el('style',{textContent:Object.values(LETRAS).join('')}));Promise.all([...document.fonts].map(f=>f.load())).catch(()=>{}).finally(()=>{pintar(v.currentTime,true);panel()});v.currentTime=.9;
 </script></body></html>

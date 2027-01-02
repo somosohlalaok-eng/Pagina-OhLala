@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // node reel.cjs plan.json [--guia | --retocar]   Arma el reel del plan.
 // --guia: solo una hoja con grilla para ubicar trazos. --retocar: una página para cambiar letras, textos y sonidos.
+// --retocar --web: lo mismo en una carpeta con archivos separados, para publicarla como artifact privado.
 const { chromium } = require('playwright'), { execFile } = require('child_process'), fs = require('fs'), path = require('path'), { pathToFileURL } = require('url');
 const { SONIDO_DE, sonido } = require('./sonidos.js');
 const plan = JSON.parse(fs.readFileSync(process.argv[2])), dir = path.dirname(path.resolve(process.argv[2])), guia = process.argv.includes('--guia'), at = f => path.resolve(dir, f);
@@ -19,8 +20,18 @@ async function retocar(C, aud, t) {
   const uri = f => `data:${{ '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.mp4': 'video/mp4' }[path.extname(f).toLowerCase()]};base64,${fs.readFileSync(f).toString('base64')}`, leer = f => fs.readFileSync(path.join(__dirname, f), 'utf8');
   const clips = C.map(c => ({ dur: c.dur + (c.congelar || 0), desde: c.desde || 0, fx: c.fx, efecto: [].concat(c.efecto || []).map(e => ({ ...e, ...(e.logo && { logo: uri(require('url').fileURLToPath(e.logo)) }), ...(e.imagenes && { imagenes: e.imagenes.map(u => uri(require('url').fileURLToPath(u))) }) })) }));
   const datos = JSON.stringify({ id: path.basename(plan.salida, '.mp4'), marca: m, volumenEfectos: plan.volumenEfectos ?? 0.45, clips }).replace(/</g, '\\u003c'), out = at(plan.salida.replace(/\.mp4$/, '-retocar.html'));
-  const partes = { '/*EFECTOS*/': leer('efectos.js'), '/*SONIDOS*/': leer('sonidos.js'), '/*DATOS*/': `const PLAN=${datos};`, 'VIDEO_LIMPIO': uri(limpio) };
-  fs.writeFileSync(out, leer('retocar.html').replace(/\/\*(EFECTOS|SONIDOS|DATOS)\*\/|VIDEO_LIMPIO/g, k => partes[k])); console.log(`${out} · ${(fs.statSync(out).size / 1e6).toFixed(0)} MB`);
+  // cada letra con sus archivos adentro (solo el alfabeto latino), así la página no depende de pedirlas a otro sitio
+  const fuentes = new Function(leer('efectos.js').split('const deMarca')[0] + 'return{FUENTES,urlFuentes}')(), curl = (...a) => run('curl', ['-sfL', '--retry', '2', ...a]), letras = {};
+  await pool(Object.keys(fuentes.FUENTES), 6, async n => {
+    const c = path.join(require('os').tmpdir(), 'letra-' + n.replace(/ /g, '') + '.css'); if (fs.existsSync(c)) return letras[n] = fs.readFileSync(c, 'utf8');
+    const css = await curl('-A', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36', fuentes.urlFuentes([n])); let out = '';
+    for (const x of css.split('@font-face').slice(1)) { const b = x.slice(0, x.indexOf('}') + 1); if (!b.includes('U+0000-00FF')) continue; const u = /https:[^)]+/.exec(b)[0], f = c + '.woff2'; await curl('-o', f, u); out += '@font-face' + b.replace(u, 'data:font/woff2;base64,' + fs.readFileSync(f).toString('base64')); }
+    if (!out) throw new Error('No pude bajar la letra ' + n); fs.writeFileSync(c, out); letras[n] = out;
+  });
+  const guion = 'const LETRAS=' + JSON.stringify(letras) + ';', web = process.argv.includes('--web');
+  const partes = { '<!--LETRAS-->': web ? '<script src="letras.js"></script>' : `<script>${guion}</script>`, '/*EFECTOS*/': leer('efectos.js'), '/*SONIDOS*/': leer('sonidos.js'), '/*DATOS*/': `const PLAN=${datos};`, 'VIDEO_LIMPIO': web ? 'video.mp4' : uri(limpio) }, pagina = leer('retocar.html').replace(/\/\*(EFECTOS|SONIDOS|DATOS)\*\/|VIDEO_LIMPIO|<!--LETRAS-->/g, k => partes[k]);
+  if (web) { const d = out.replace(/\.html$/, ''); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(d + '/index.html', pagina); fs.writeFileSync(d + '/letras.js', guion); fs.copyFileSync(limpio, d + '/video.mp4'); return console.log(d, fs.readdirSync(d).map(f => f + ' ' + (fs.statSync(d + '/' + f).size / 1e6).toFixed(1) + ' MB').join(', ')); }
+  fs.writeFileSync(out, pagina); console.log(`${out} · ${(fs.statSync(out).size / 1e6).toFixed(0)} MB`);
 }
 const X264 = ['-c:v', 'libx264', '-crf', 15, '-preset', 'veryfast', '-pix_fmt', 'yuv420p'];
 async function clip(c) {
