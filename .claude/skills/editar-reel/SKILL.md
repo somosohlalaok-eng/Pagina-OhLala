@@ -15,7 +15,8 @@ Oriana manda los videos y la idea en una frase. **Vos decidís la edición y ent
 4. **Escribí el plan** (`plan.json`) en el scratchpad, nunca en el repositorio, que es público. 15 a 25 s, planos de 1 a 3 s, el gancho legible desde el primer segundo, un solo cierre.
 5. Si hay trazos, corré `node reel.cjs plan.json --guia` y leé las posiciones en `guia.png` (cada cuadro de la grilla es 0,1).
 6. `node reel.cjs plan.json`, **mirá `revision.png`** y corregí lo que no se lea, tape una cara o quede fuera de zona. Los cambios rehacen solo el clip tocado.
-7. Entregá el MP4 con SendUserFile y en el mensaje: qué se ve por segundo, qué hay que confirmar y el texto para publicar.
+7. `node reel.cjs plan.json --retocar` arma una página con el reel adentro para que Oriana cambie letras, textos, colores y sonidos y lo descargue (Chrome, computadora). Mandala junto con el MP4.
+8. Entregá el MP4 con SendUserFile y en el mensaje: qué se ve por segundo, qué hay que confirmar y el texto para publicar.
 
 ## Biblioteca de ganchos
 
@@ -47,6 +48,8 @@ Todavía no hechos: recorte tipo collage (_valencita), pantalla dividida y órbi
 
 - Posiciones en fracción del cuadro (0 a 1). `efecto` puede ser una lista. `*palabra*` la acentúa. `desde`: segundo en que entra el efecto.
 - `congelar`: segundos que se detiene el último cuadro. `foco`: qué parte queda al hacer `zoom`. `velo`: oscurece detrás del texto.
+- `fx`: sonido al aparecer (`aire`, `lapiz`, `golpe`, `pop`, `clic`, `brillo`, `no`); si falta, va el de cada efecto. `volumenEfectos`: 0 a 1. Están hechos por código en `sonidos.js`, sin derechos de terceros.
+- `estilo` cambia la marca solo en ese reel: `{ "titulo": "Anton", "peso": 400 }`. Letras disponibles en `efectos.js`.
 - `tarjetas` usa imágenes o cuadros de un video: `"b.mov@1.5"`.
 
 ## Reglas

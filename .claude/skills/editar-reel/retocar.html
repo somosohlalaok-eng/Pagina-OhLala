@@ -1,0 +1,97 @@
+<!doctype html><html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Retocar reel · Oh Lalá</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alata&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+:root{--ink:#121116;--vio:#6B36A8;--gris:#6B6873;--line:#D9D7DE}*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font:400 15px/1.45 'DM Sans',sans-serif;color:var(--ink);background:#F4F3F6;height:100dvh;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 420px}
+header{grid-column:1/-1;background:var(--ink);color:#F4F3F6;display:flex;gap:10px;align-items:center;padding:10px 20px}header b{font:400 19px Alata}header span{flex:1;font-size:13px;color:#B9B6C2;text-align:right}
+button,.btn{font:500 14px 'DM Sans';border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:8px 14px;min-height:38px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}button:hover,.btn:hover{border-color:var(--vio)}button:disabled{opacity:.45;cursor:default}
+.main{background:var(--vio);border-color:var(--vio);color:#fff}header button:not(.main){background:none;color:#F4F3F6;border-color:#4A4752}:focus-visible{outline:3px solid #B89AF2;outline-offset:2px}
+#izq{display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px;min-height:0}#marco{position:relative;flex:1;min-height:0;aspect-ratio:9/16;border-radius:12px;overflow:hidden;background:#000;max-width:100%}
+#marco video{width:100%;height:100%;display:block;object-fit:cover}#capa{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0;pointer-events:none}
+#barra{width:min(560px,100%);display:flex;gap:10px;align-items:center}#barra input{flex:1}#reloj{font-variant-numeric:tabular-nums;min-width:84px;font-size:13px}
+#der{background:#fff;border-left:1px solid var(--line);overflow:auto;padding:20px;display:grid;gap:16px;align-content:start}h2{font:400 20px Alata;margin:0}
+label{display:grid;gap:5px;color:var(--gris);font-size:14px}input[type=text],textarea,select{font:400 15px 'DM Sans';color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%;background:#fff}textarea{resize:vertical;field-sizing:content}
+input[type=range]{width:100%;accent-color:var(--vio);height:24px}details{border:1px solid var(--line);border-radius:12px;padding:0 14px}details[open]{padding-bottom:14px}summary{cursor:pointer;padding:12px 0;font-weight:500}details>div{display:grid;gap:12px}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:12px}.hint{font-size:13px;color:var(--gris);margin:0}input[type=color]{width:100%;height:40px;padding:3px;border:1px solid var(--line);border-radius:10px;background:#fff}
+dialog{border:0;border-radius:18px;padding:28px;width:min(430px,92vw)}dialog::backdrop{background:rgba(18,17,22,.6)}dialog>div{display:grid;gap:16px}progress{width:100%;accent-color:var(--vio)}
+@media(max-width:860px){body{height:auto;display:block}#marco{width:min(300px,80vw);flex:none}#der{border:0}}
+</style></head><body>
+<header><b>Retocar reel</b><span id="aviso" role="status"></span><button id="volver">Volver al original</button><button id="bajar" class="main">Descargar</button></header>
+<main id="izq"><div id="marco"><video id="v" playsinline preload="auto" src="VIDEO_LIMPIO"></video><div id="capa"><div id="r"></div></div></div>
+<div id="barra"><button id="play" class="main">Reproducir</button><input id="pos" type="range" min="0" step="0.01" aria-label="Momento del video"><span id="reloj"></span></div></main>
+<section id="der"></section>
+<dialog id="dlg"><div><h2 id="dt"></h2><p id="dm" class="hint" aria-live="polite"></p><progress id="dp" max="1"></progress><div id="da" style="display:flex;gap:8px"></div></div></dialog>
+<style id="base">.abs{position:absolute}#r{position:absolute;inset:0;width:1080px;height:1920px}#r *{margin:0;box-sizing:border-box}#r svg{position:absolute;inset:0;overflow:visible}</style>
+<script>/*EFECTOS*/</script><script>/*SONIDOS*/</script><script>/*DATOS*/</script>
+<script type="module">
+const $=i=>document.getElementById(i),el=(t,p={},...k)=>{const n=Object.assign(document.createElement(t),p);n.append(...k.filter(x=>x!=null));return n};
+const KEY='retocar:'+PLAN.id+':'+PLAN.clips.length,leerGuardado=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch{return null}};
+// se guardan solo los cambios de texto y estilo; las imágenes quedan en la página
+const liviano=p=>JSON.parse(JSON.stringify(p,(k,x)=>k==='logo'||k==='imagenes'?undefined:x));
+let P=structuredClone(PLAN);{const g=leerGuardado();if(g?.clips?.length===P.clips.length){P={...P,...g,clips:g.clips.map((c,i)=>({...P.clips[i],...c,efecto:c.efecto.map((e,j)=>({...P.clips[i].efecto[j],...e}))}))}}}
+const v=$('v'),R=48000;let musica=null,musNombre='',ac,nodos=[],ultimo='';
+P.volumenMusica??=0.3;P.volumenAmbiente??=1;
+const inicios=[];let DUR=0;for(const c of P.clips){inicios.push(DUR);DUR+=c.dur}$('pos').max=DUR;
+const en=t=>{let i=inicios.findLastIndex(s=>t>=s-1e-4);if(i<0)i=0;return[i,t-inicios[i]-P.clips[i].desde]};
+function pintar(t,fuerza){const[i,q]=en(t),c=P.clips[i],k=q<-1e-4||!c.efecto.length?'':i+':'+Math.min(Math.round(q*60),Math.ceil(fin(c.efecto)*60));if(k===ultimo&&!fuerza)return;ultimo=k;if(k)dibujar(c.efecto,Math.max(0,q),P.marca);else $('r').innerHTML=''}
+const escalar=()=>{$('capa').style.transform=`scale(${$('marco').clientWidth/1080})`};new ResizeObserver(escalar).observe($('marco'));
+const mmss=s=>Math.floor(s/60)+':'+(s%60).toFixed(1).padStart(4,'0');
+(function bucle(){requestAnimationFrame(bucle);if($('dlg').open)return;const t=Math.min(v.currentTime,DUR-.01);pintar(t);$('pos').value=t;$('reloj').textContent=mmss(t)+' / '+mmss(DUR)})();
+
+/* sonido: lo mismo para escuchar y para descargar */
+const efectoDe=c=>c.fx??SONIDO_DE[c.efecto[0]?.tipo]??'no';
+function sonar(ctx,desde,cuando,tope){const ns=[],suena=(x,a,vol,o)=>{const b=ctx.createBuffer(1,x.length,R);b.copyToChannel(x,0);const n=ctx.createBufferSource(),g=ctx.createGain();n.buffer=b;g.gain.value=vol;n.connect(g).connect(ctx.destination);n.start(a,o||0);ns.push(n)};
+ P.clips.forEach((c,i)=>{const n=efectoDe(c),a=inicios[i]+c.desde-desde;if(n!=='no'&&a>-.05&&a<tope)suena(sonido(n),cuando+Math.max(0,a),P.volumenEfectos)});
+ if(musica){const n=ctx.createBufferSource(),g=ctx.createGain(),q=DUR-desde;n.buffer=musica;n.loop=true;g.gain.setValueAtTime(P.volumenMusica,cuando);g.gain.setValueAtTime(P.volumenMusica,cuando+Math.max(0,q-1));g.gain.linearRampToValueAtTime(0,cuando+q);n.connect(g).connect(ctx.destination);n.start(cuando,desde%musica.duration,q);ns.push(n)}return ns}
+const parar=()=>{v.pause();nodos.forEach(n=>{try{n.stop()}catch{}});nodos=[];$('play').textContent='Reproducir'};
+async function tocar(){ac??=new AudioContext({sampleRate:R});await ac.resume();if(v.currentTime>=DUR-.15)v.currentTime=0;v.volume=Math.min(1,P.volumenAmbiente);await v.play();nodos=sonar(ac,v.currentTime,ac.currentTime+.01,DUR);$('play').textContent='Pausa'}
+$('play').onclick=()=>v.paused?tocar():parar();v.onended=parar;$('pos').oninput=e=>{parar();v.currentTime=+e.target.value};
+const ir=(i,q)=>{parar();v.currentTime=Math.min(inicios[i]+P.clips[i].dur-.05,inicios[i]+P.clips[i].desde+q)};
+
+/* cambios */
+let gT;function cambio(){pintar(v.currentTime,true);clearTimeout(gT);$('aviso').textContent='Guardando…';gT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(liviano(P)));$('aviso').textContent='Cambios guardados'}catch{$('aviso').textContent='No se pudo guardar: descargá antes de cerrar'}},500)}
+const campo=(n,o,k,i,filas)=>el('label',{},n,el(filas?'textarea':'input',{...(filas?{rows:filas}:{type:'text'}),value:Array.isArray(o[k])?o[k].join('\n'):o[k]??'',onfocus:()=>ir(i,fin(P.clips[i].efecto)),oninput:e=>{o[k]=Array.isArray(o[k])?e.target.value.split('\n'):e.target.value;cambio()}}));
+const rango=(n,o,k,a,b,s,def,i,lado)=>{const x=el('b',{textContent:Math.round((o[k]??def)*100)+' %'});return el('label',{},el('span',{},n+' · ',x),el('input',{type:'range',min:a,max:b,step:s,value:o[k]??def,ariaLabel:n,oninput:e=>{if(i!=null&&v.paused&&en(v.currentTime)[0]!==i)ir(i,fin(P.clips[i].efecto));o[k]=+e.target.value;x.textContent=Math.round(o[k]*100)+' %';cambio()}}))};
+const color=(n,o,k,def,i)=>el('label',{},n,el('input',{type:'color',value:/^#\w{6}$/.test(o[k]??def)?o[k]??def:'#ffffff',oninput:e=>{if(i!=null&&en(v.currentTime)[0]!==i)ir(i,fin(P.clips[i].efecto));o[k]=e.target.value;cambio()}}));
+const GRUPOS={titulo:['Instrument Serif','Playfair Display','DM Serif Display','Fraunces','Alata','Anton','Bebas Neue','Archivo Black','Bricolage Grotesque','Poppins','Montserrat','Inter Tight','DM Sans'],texto:['Instrument Sans','DM Sans','Inter Tight','Poppins','Montserrat','Bricolage Grotesque','Roboto Condensed'],mano:['Caveat Brush','Caveat','Permanent Marker','Rock Salt','Gochi Hand','Covered By Your Grace']};
+const letra=(n,k)=>el('label',{},n,el('select',{onchange:e=>{P.marca[k]=e.target.value;if(k==='titulo')P.marca.peso=FUENTES[e.target.value][0];cambio()}},...GRUPOS[k].map(f=>{const o=el('option',{value:f,textContent:f,selected:P.marca[k]===f});o.style.fontFamily=`"${f}"`;return o})));
+const DE={gigante:'Título gigante',editorial:'Título',tarjetas:'Tarjetas',tiza:'Dibujo y notas',paso:'Paso',cierre:'Cierre'};
+function panel(){
+ const esc=P.clips.map((c,i)=>{const d=el('div');c.efecto.forEach(e=>{
+  if(e.lineas)d.append(campo('Texto (un renglón por línea)',e,'lineas',i,e.lineas.length),el('label',{},'Renglón gigante',el('select',{onchange:x=>{e.grande=+x.target.value;cambio()}},...e.lineas.map((_,j)=>el('option',{value:j,textContent:j+1,selected:e.grande===j})))),rango('Tamaño',e,'escala',.5,1,.01,1,i));
+  (e.notas||[]).forEach((n,j)=>d.append(campo(e.notas.length>1?`Nota ${j+1}`:'Nota',n,'texto',i,2)));
+  for(const[k,n]of Object.entries({titulo:'Título',bajada:'Texto chico',etiqueta:'Etiqueta',texto:'Texto',claim:'Frase',llamado:'Llamado'}))if(k in e)d.append(campo(n,e,k,i));
+  if(e.lineas||e.titulo||e.tipo==='paso')d.append(rango('Altura en la pantalla',e,'y',.1,.75,.01,{tarjetas:.5,editorial:.5,paso:.66}[e.tipo]??.3,i));
+  if(e.lineas)d.append(el('div',{className:'dos'},color('Color del gigante',e,'color',P.marca.acento,i),color('Color del resto',e,'color2',P.marca.claro,i)));else if(e.tipo==='tiza'||e.tipo==='editorial')d.append(color('Color',e,'color','#ffffff',i))});
+  const sel=el('select',{onchange:x=>{c.fx=x.target.value;cambio();probar(c.fx)}},...Object.entries(SONIDOS).map(([k,n])=>el('option',{value:k,textContent:n,selected:efectoDe(c)===k})));d.append(el('label',{},'Sonido al aparecer',sel));
+  const s=el('summary',{textContent:`${mmss(inicios[i])} · ${DE[c.efecto[0]?.tipo]||'Solo video'}`,onclick:()=>ir(i,fin(c.efecto)||.1)});return el('details',{open:i===0},s,d)});
+ $('der').replaceChildren(el('h2',{textContent:'Letras'}),letra('Títulos','titulo'),letra('Textos chicos','texto'),P.clips.some(c=>c.efecto.some(e=>e.notas))?letra('Escrito a mano','mano'):'',
+  el('h2',{textContent:'Textos y sonidos, parte por parte'}),el('p',{className:'hint',textContent:'Poné *asteriscos* alrededor de una palabra para destacarla.'}),...esc,
+  el('h2',{textContent:'Sonido general'}),rango('Efectos',P,'volumenEfectos',0,1,.01,.45),rango('Sonido de la obra',P,'volumenAmbiente',0,1,.01,1),rango('Música',P,'volumenMusica',0,1,.01,.3),
+  el('label',{className:'btn'},musNombre?'Cambiar música: '+musNombre:'Agregar música',el('input',{type:'file',accept:'audio/*',hidden:true,onchange:e=>ponerMusica(e.target.files[0])})),el('p',{className:'hint',textContent:'Las canciones de Instagram se agregan al publicar. Acá usá un audio tuyo o sin derechos. La música hay que volver a elegirla si cerrás la página.'}))}
+async function probar(n){if(n==='no')return;ac??=new AudioContext({sampleRate:R});await ac.resume();const x=sonido(n),b=ac.createBuffer(1,x.length,R),s=ac.createBufferSource(),g=ac.createGain();b.copyToChannel(x,0);s.buffer=b;g.gain.value=P.volumenEfectos;s.connect(g).connect(ac.destination);s.start()}
+async function ponerMusica(f){if(!f)return;try{musica=await new OfflineAudioContext(2,1,R).decodeAudioData(await f.arrayBuffer());musNombre=f.name;parar();panel()}catch{$('aviso').textContent='No pude abrir ese audio. Probá con un MP3.'}}
+$('volver').onclick=()=>dialogo('¿Volver al original?','Se pierden los cambios que hiciste en este reel.',undefined,[bot('Cancelar',cerrar),bot('Volver al original',()=>{clearTimeout(gT);localStorage.removeItem(KEY);location.reload()},'main')]);
+
+/* descarga */
+const bot=(t,f,c='')=>el('button',{textContent:t,onclick:f,className:c}),cerrar=()=>$('dlg').close();$('dlg').oncancel=e=>e.preventDefault();
+function dialogo(t,m,p,b){$('dt').textContent=t;$('dm').textContent=m;$('dp').hidden=p===undefined;if(p!==undefined)$('dp').value=p;$('da').replaceChildren(...b);if(!$('dlg').open)$('dlg').showModal()}
+const aURI=b=>new Promise(r=>{const f=new FileReader;f.onload=()=>r(f.result);f.readAsDataURL(b)}),bajarF=async u=>{const r=await fetch(u);if(!r.ok)throw new Error('No pude bajar las letras. Revisá internet.');return r};
+// las letras viajan adentro de cada cuadro: una imagen SVG no puede pedirlas a internet
+async function letrasAdentro(){let css=await(await bajarF(urlFuentes(deMarca(P.marca)))).text();const u=[...new Set(css.match(/https:\/\/fonts\.gstatic[^)]+/g))];css=css.split('@font-face').slice(1).filter(x=>/U\+0000-00FF/.test(x)).map(x=>'@font-face'+x).join('');
+ for(const x of u)if(css.includes(x))css=css.replaceAll(x,await aURI(await(await bajarF(x)).blob()));return css.replace(/\/\*.*?\*\//g,'')}
+$('bajar').onclick=async()=>{parar();let fuera=false;const t0=performance.now();dialogo('Creando tu reel','Preparando…',0,[bot('Cancelar',()=>fuera=true)]);let out,it;
+ try{const M=await import('https://cdn.jsdelivr.net/npm/mediabunny@1.66.8/dist/bundles/mediabunny.min.mjs');if(!await M.canEncodeVideo('avc',{width:1080,height:1920}))throw new Error('Este navegador no puede crear MP4. Abrilo en Chrome, en la computadora.');
+  await document.fonts.ready;const css=await letrasAdentro()+$('base').textContent,limpio=await(await fetch(v.src)).blob(),inp=new M.Input({source:new M.BlobSource(limpio),formats:M.ALL_FORMATS}),pista=await inp.getPrimaryVideoTrack();
+  const cv=el('canvas',{width:1080,height:1920}),g=cv.getContext('2d'),cod=await M.getFirstEncodableAudioCodec(['aac','opus'],{numberOfChannels:2,sampleRate:R});
+  const oc=new OfflineAudioContext(2,Math.ceil(DUR*R),R),amb=await oc.decodeAudioData(await limpio.arrayBuffer()),a=oc.createBufferSource(),ga=oc.createGain();a.buffer=amb;ga.gain.value=P.volumenAmbiente;const lim=oc.createDynamicsCompressor();lim.threshold.value=-3;lim.ratio.value=20;lim.attack.value=.002;lim.connect(oc.destination);a.connect(ga).connect(lim);a.start();sonar({createBuffer:(...x)=>oc.createBuffer(...x),createBufferSource:()=>oc.createBufferSource(),createGain:()=>oc.createGain(),destination:lim},0,0,DUR);const son=await oc.startRendering();
+  out=new M.Output({format:new M.Mp4OutputFormat({fastStart:'in-memory'}),target:new M.BufferTarget()});const vs=new M.CanvasSource(cv,{codec:'avc',bitrate:12e6,keyFrameInterval:2}),as=new M.AudioBufferSource({codec:cod,bitrate:192e3});out.addVideoTrack(vs,{frameRate:30});out.addAudioTrack(as);await out.start();const mand=as.add(son).then(()=>as.close());mand.catch(()=>{});
+  const N=Math.round(DUR*30);it=new M.VideoSampleSink(pista).samplesAtTimestamps(Array.from({length:N},(_,i)=>i/30+.001));let previo=null,capa=null;
+  for(let i=0;i<N;i++){if(fuera)throw new DOMException('','AbortError');const{value:f}=await it.next();if(f){f.draw(g,0,0,1080,1920);f.close()}
+   pintar(i/30+1e-4);if(ultimo!==previo){previo=ultimo;capa=null;if(ultimo){const im=new Image;im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920"><foreignObject width="1080" height="1920"><style xmlns="http://www.w3.org/1999/xhtml">${css}</style>${new XMLSerializer().serializeToString($('r'))}</foreignObject></svg>`);await im.decode();capa=el('canvas',{width:1080,height:1920});capa.getContext('2d').drawImage(im,0,0)/* createImageBitmap acá bloquea la exportación en Chrome */}}
+   if(capa)g.drawImage(capa,0,0,1080,1920);await vs.add(i/30,1/30);const p=(i+1)/N;$('dp').value=p;if(p>.04)$('dm').textContent=`${Math.round(p*100)} % · faltan ${Math.ceil((performance.now()-t0)/p*(1-p)/1000)} segundos`}
+  vs.close();await mand;await out.finalize();const url=URL.createObjectURL(new Blob([out.target.buffer],{type:'video/mp4'})),l=el('a',{href:url,download:PLAN.id+'-retocado.mp4',className:'btn main',textContent:'Guardar MP4'});
+  dialogo('Tu reel está listo','1080 × 1920, sin marca de agua.'+(cod==='opus'?' Ojo: este navegador no pudo crear el audio que prefiere Instagram. Si no se escucha, descargalo desde Chrome en Windows o Mac.':''),undefined,[bot('Seguir retocando',cerrar),l]);l.click();
+ }catch(e){await it?.return().catch(()=>{});await out?.cancel().catch(()=>{});if(e.name==='AbortError')cerrar();else{console.error(e);dialogo('No pude crear el video',e.message,undefined,[bot('Entendido',cerrar,'main')])}}ultimo='x'};
+panel();escalar();cargarFuentes([...GRUPOS.titulo,...GRUPOS.texto,...GRUPOS.mano,P.marca.dato]).catch(e=>$('aviso').textContent=e.message).finally(()=>{pintar(v.currentTime,true);panel()});v.currentTime=.9;
+</script></body></html>
